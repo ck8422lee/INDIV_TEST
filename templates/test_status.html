@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>개발검증 시험현황</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; background: #f0f2f5; min-height: 100vh; color: #2c3e50; }
+        .header { background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(0,0,0,0.08); color: #2c3e50; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .header-left .date { font-size: 13px; color: rgba(80,100,140,0.7); font-weight: 300; letter-spacing: 1px; }
+        .header-left h1 { font-size: 22px; font-weight: 700; background: linear-gradient(135deg,#1a3a6c,#2a5aa8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .header-left .status-tag { background: rgba(40,100,255,0.1); border: 1px solid rgba(40,100,255,0.2); color: #2a6abf; padding: 3px 10px; border-radius: 12px; font-size: 12px; }
+        .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .header-right label { font-size: 12px; display: flex; align-items: center; gap: 4px; cursor: pointer; color: rgba(60,80,120,0.7); }
+        .header-right input[type="date"] { padding: 5px 8px; border: 1px solid rgba(0,0,0,0.1); border-radius: 4px; font-size: 12px; background: #fff; color: #2c3e50; }
+        .btn { padding: 6px 14px; border: 1px solid rgba(0,0,0,0.1); border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500; transition: all 0.3s ease; }
+        .btn:hover { box-shadow: 0 2px 12px rgba(60,120,200,0.1); }
+        .btn-blue { background: rgba(30,80,200,0.1); color: #2a6abf; border-color: rgba(60,120,255,0.2); }
+        .btn-purple { background: rgba(100,40,160,0.1); color: #7c3aed; border-color: rgba(140,80,220,0.2); }
+        .btn-gray { background: rgba(60,70,90,0.08); color: rgba(60,80,120,0.8); border-color: rgba(100,120,150,0.15); }
+        .btn-orange { background: rgba(200,100,0,0.1); color: #c07820; border-color: rgba(240,150,30,0.2); }
+        .btn-red { background: rgba(180,30,30,0.1); color: #d04040; border-color: rgba(220,50,50,0.2); }
+        .main-content { padding: 20px; max-width: 1600px; margin: 0 auto; }
+        .back-btn { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.8); border: 1px solid rgba(0,0,0,0.08); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; color: rgba(60,80,120,0.7); margin-bottom: 20px; transition: all 0.3s; text-decoration: none; }
+        .back-btn:hover { background: rgba(240,245,255,0.9); border-color: rgba(60,120,200,0.2); color: #2a6abf; }
+        .historical-banner { display: none; background: rgba(200,120,0,0.1); border: 1px solid rgba(200,120,0,0.2); border-radius: 8px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: #8a6d20; align-items: center; gap: 8px; }
+        .historical-banner.active { display: flex; }
+        .historical-banner .back-today-btn { margin-left: auto; padding: 4px 12px; border: 1px solid rgba(200,120,0,0.3); border-radius: 4px; cursor: pointer; font-size: 11px; background: rgba(255,255,255,0.6); color: #8a6d20; font-weight: 500; }
+        .historical-banner .back-today-btn:hover { background: rgba(255,255,255,0.9); }
+        .dashboard-section { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+        .stats-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .stat-card { background: rgba(255,255,255,0.9); border: 1px solid rgba(0,0,0,0.06); border-radius: 12px; padding: 20px; backdrop-filter: blur(10px); display: flex; align-items: center; gap: 14px; }
+        .stat-card .stat-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+        .stat-card .stat-icon.blue { background: rgba(30,80,200,0.1); }
+        .stat-card .stat-icon.orange { background: rgba(200,100,0,0.1); }
+        .stat-card .stat-icon.red { background: rgba(180,30,30,0.1); }
+        .stat-card .stat-icon.green { background: rgba(30,130,70,0.1); }
+        .stat-card .stat-info h4 { font-size: 11px; color: rgba(80,100,130,0.6); font-weight: 400; }
+        .stat-card .stat-info .value { font-size: 28px; font-weight: bold; color: #2c3e50; }
+        .chart-card { background: rgba(255,255,255,0.9); border: 1px solid rgba(0,0,0,0.06); border-radius: 12px; padding: 20px; backdrop-filter: blur(10px); }
+        .chart-card h4 { font-size: 13px; color: rgba(80,100,130,0.6); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+        .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+        .table-container { background: rgba(255,255,255,0.9); border: 1px solid rgba(0,0,0,0.06); border-radius: 12px; backdrop-filter: blur(10px); overflow: hidden; }
+        .table-header { padding: 14px 20px; display: flex; flex-direction: column; align-items: flex-start; border-bottom: 1px solid rgba(0,0,0,0.06); }
+        .table-header h3 { font-size: 15px; color: #2c3e50; margin: 0 0 12px 0; }
+        .table-tabs { display: flex; gap: 8px; margin: 0; border-bottom: 1px solid rgba(0,0,0,0.08); }
+        .tab-btn { background: none; border: none; padding: 12px 20px; cursor: pointer; font-size: 13px; font-weight: 500; color: rgba(100,120,150,0.6); border-bottom: 2px solid transparent; transition: all 0.3s; }
+        .tab-btn:hover { color: rgba(60,100,150,0.8); }
+        .tab-btn.active { color: #2a6abf; border-bottom-color: #2a6abf; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .table-scroll { overflow-x: auto; overflow-y: auto; max-height: 600px; }
+        table { width: 100%; border-collapse: collapse; font-size: 11px; min-width: 1000px; }
+        thead th { background: rgba(240,245,255,0.9); color: rgba(60,80,120,0.7); padding: 6px 5px; text-align: center; font-weight: 500; font-size: 11px; border-bottom: 1px solid rgba(0,0,0,0.06); white-space: nowrap; position: sticky; top: 0; z-index: 10; }
+        tbody td { padding: 6px 5px; border-bottom: 1px solid rgba(0,0,0,0.04); text-align: center; vertical-align: middle; color: rgba(44,62,80,0.8); }
+        tbody tr:hover { background: rgba(60,120,200,0.06); }
+        .status-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; cursor: pointer; transition: opacity 0.2s; }
+        .status-badge:hover { opacity: 0.8; }
+        .status-badge.scheduled { background: rgba(100,120,150,0.1); color: rgba(80,100,130,0.7); border: 1px solid rgba(100,120,150,0.15); }
+        .status-badge.testing { background: rgba(30,80,200,0.1); color: #2a6abf; border: 1px solid rgba(60,120,255,0.15); }
+        .status-badge.completed { background: rgba(30,130,70,0.1); color: #2a9050; border: 1px solid rgba(60,180,100,0.15); }
+        .status-badge.delayed { background: rgba(180,30,30,0.1); color: #d04040; border: 1px solid rgba(220,50,50,0.15); }
+        td.editable { cursor: pointer; position: relative; }
+        td.editable:hover { background: rgba(60,120,200,0.08) !important; }
+        td.editing { padding: 4px !important; }
+        td.editing input, td.editing select { width: 100%; padding: 4px 6px; border: 2px solid rgba(60,120,255,0.4); border-radius: 4px; font-size: 12px; outline: none; background: #fff; color: #2c3e50; font-family: 'Noto Sans KR', sans-serif; }
+        .progress-note { font-size: 11px; color: rgba(80,100,130,0.6); text-align: left; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .progress-bar { width: 70px; height: 18px; background: rgba(0,0,0,0.06); border-radius: 9px; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; color: rgba(44,62,80,0.8); position: relative; }
+        .progress-bar .fill { height: 100%; border-radius: 9px; transition: width 0.3s; position: absolute; left: 0; top: 0; }
+        .progress-bar .fill.green { background: rgba(60,180,100,0.5); }
+        .progress-bar .fill.blue { background: rgba(60,120,255,0.5); }
+        .progress-bar .fill.orange { background: rgba(240,160,40,0.5); }
+        .progress-bar .fill.red { background: rgba(230,70,70,0.5); }
+        .progress-bar span { position: relative; z-index: 1; font-weight: bold; }
+        .date-overdue { background: rgba(180,30,30,0.1); color: #d04040; font-weight: bold; padding: 2px 6px; border-radius: 4px; }
+        .btn-sm { padding: 3px 10px; font-size: 11px; border-radius: 4px; }
+        .btn-history { background: rgba(100,60,180,0.08); color: #7c3aed; border-color: rgba(140,80,220,0.15); }
+        .btn-history:hover { background: rgba(100,60,180,0.15); }
+        .audit-timeline { margin: 0; padding: 0; list-style: none; }
+        .audit-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.04); font-size: 12px; }
+        .audit-item:last-child { border-bottom: none; }
+        .audit-time { color: rgba(80,100,130,0.5); white-space: nowrap; min-width: 130px; }
+        .audit-field { font-weight: 600; color: #2a6abf; min-width: 70px; }
+        .audit-change { flex: 1; color: rgba(44,62,80,0.7); }
+        .audit-old { background: rgba(220,50,50,0.06); color: rgba(180,30,30,0.7); padding: 1px 6px; border-radius: 3px; text-decoration: line-through; font-size: 11px; }
+        .audit-new { background: rgba(30,130,70,0.06); color: rgba(30,130,70,0.8); padding: 1px 6px; border-radius: 3px; font-size: 11px; }
+        .audit-user { color: #7c3aed; font-weight: 600; }
+        .audit-arrow { color: rgba(140,170,210,0.4); margin: 0 4px; }
+        .audit-empty { text-align: center; color: rgba(140,170,210,0.4); padding: 30px; font-size: 13px; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 1000; justify-content: center; align-items: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: rgba(255,255,255,0.98); border: 1px solid rgba(0,0,0,0.08); border-radius: 16px; width: 95%; max-width: 600px; max-height: 90vh; overflow-y: auto; backdrop-filter: blur(20px); }
+        .modal-header { background: rgba(240,245,255,0.9); border-bottom: 1px solid rgba(0,0,0,0.06); color: #2c3e50; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-radius: 16px 16px 0 0; }
+        .modal-header h2 { font-size: 16px; background: linear-gradient(135deg,#1a3a6c,#2a5aa8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .modal-close { background: none; border: none; font-size: 24px; cursor: pointer; color: rgba(80,100,130,0.5); }
+        .modal-close:hover { color: #2c3e50; }
+        .modal-body { padding: 20px; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; margin-bottom: 4px; font-weight: 500; color: rgba(60,80,120,0.7); font-size: 13px; }
+        .form-group input, .form-group select { width: 100%; padding: 8px 10px; border: 1px solid rgba(0,0,0,0.1); border-radius: 6px; font-size: 13px; background: #fff; color: #2c3e50; }
+        .form-group input::placeholder { color: rgba(140,170,210,0.4); }
+        .form-group select option { background: #fff; color: #2c3e50; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+        .available-dates { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+        .date-chip { padding: 2px 8px; border-radius: 10px; font-size: 10px; cursor: pointer; border: 1px solid rgba(0,0,0,0.08); background: rgba(255,255,255,0.8); color: rgba(60,80,120,0.6); transition: all 0.2s; }
+        .date-chip:hover { background: rgba(60,120,200,0.1); border-color: rgba(60,120,200,0.2); color: #2a6abf; }
+        @media (max-width: 900px) { .dashboard-section { grid-template-columns: 1fr; } .charts-row { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <span class="date" id="testDate">-</span>
+            <h1 onclick="location.href='http://'+location.hostname+':3001/'" style="cursor:pointer;">개발검증 시험현황</h1>
+            <span class="status-tag" id="testTag">진행상태 -EA</span>
+        </div>
+        <div class="header-right">
+            <label>조회 날짜: <input type="date" id="queryDate"></label>
+            <button class="btn btn-blue" onclick="openAddModal()">+ 항목 추가</button>
+            <button class="btn btn-orange" onclick="syncExcel()">📊 Excel 동기화</button>
+            <button class="btn btn-gray" onclick="exportCSV()">CSV 내보내기</button>
+            <button class="btn btn-gray" onclick="loadItems(); loadStats();">🔄 새로고침</button>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="historical-banner" id="historicalBanner">
+            <span>📅</span>
+            <span id="historicalMessage">과거 날짜 데이터를 조회 중입니다. (읽기 전용)</span>
+            <button class="back-today-btn" onclick="goToToday()">오늘로 돌아가기</button>
+        </div>
+        <div class="dashboard-section">
+            <div class="stats-row">
+                <div class="stat-card"><div class="stat-icon blue">📅</div><div class="stat-info"><h4>예정</h4><div class="value" id="statScheduled">0</div></div></div>
+                <div class="stat-card"><div class="stat-icon orange">🔄</div><div class="stat-info"><h4>시험중</h4><div class="value" id="statTesting">0</div></div></div>
+                <div class="stat-card"><div class="stat-icon red">⚠️</div><div class="stat-info"><h4>지연</h4><div class="value" id="statDelayed">0</div></div></div>
+                <div class="stat-card"><div class="stat-icon green">✅</div><div class="stat-info"><h4>완료</h4><div class="value" id="statCompleted">0</div></div></div>
+            </div>
+            <div class="charts-row" style="margin:0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                <div class="chart-card"><h4>📄 월별 시험 추이도 <span id="monthlyTotalBadge" style="background:linear-gradient(135deg,#4a7dc7,#2a5aa8);color:#fff;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700;margin-left:6px;"></span></h4><canvas id="monthlyChart" height="200"></canvas></div>
+                <div class="chart-card"><h4>📊 개인별 전체 시험현황</h4><canvas id="conducterChart" height="200"></canvas></div>
+                <div class="chart-card"><h4>📊 담당자별 챔버 현황</h4><canvas id="managerChart" height="200"></canvas></div>
+            </div>
+        </div>
+        <div class="table-container">
+            <div style="display: flex; gap: 20px; padding: 14px 20px; border-bottom: 1px solid rgba(0,0,0,0.06);">
+                <div style="flex: 1;">
+                    <h3 style="font-size: 15px; color: #2c3e50; margin: 0 0 12px 0;">시험 항목 현황</h3>
+                    <div class="table-tabs">
+                        <button class="tab-btn active" onclick="switchTab('current')">진행</button>
+                        <button class="tab-btn" onclick="switchTab('turnkey')">시험이력</button>
+                    </div>
+                </div>
+            </div>
+            <div class="table-header" style="padding: 0; border-bottom: none;">
+                <div class="available-dates" id="availableDates"></div>
+            </div>
+
+            <!-- 진행 중인 시험 탭 -->
+            <div id="currentTab" class="tab-content active">
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No.</th><th>시험명</th><th>제품군</th><th>PJT</th><th>챔버</th><th>담당자</th><th>시작일</th><th>예상 종료일정</th><th>Model</th><th>변경점</th><th>상태</th><th>진행율</th><th>진행사항</th><th>관리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr><td colspan="13" style="text-align:center;padding:40px;color:rgba(140,170,210,0.4);">데이터를 불러오는 중...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Turnkey 시험이력 탭 -->
+            <div id="turnkeyTab" class="tab-content">
+                <div style="padding: 1px 0; display: flex; gap: 4px; align-items: center;">
+                    <input type="text" id="turnkeySearchInput" placeholder="검색..."
+                        style="width: 120px; padding: 2px 4px; height: 20px; border: 1px solid rgba(100,120,150,0.2); border-radius: 2px; font-size: 10px; box-sizing: border-box;"
+                        onkeyup="filterTurnkeyData()">
+                    <button onclick="resetTurnkeyFilter()"
+                        style="padding: 2px 6px; height: 20px; background: rgba(200,200,200,0.2); border: 1px solid rgba(100,120,150,0.2); border-radius: 2px; cursor: pointer; font-size: 10px;">초기화</button>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead id="turnkeyTableHead">
+                            <tr></tr>
+                        </thead>
+                        <tbody id="turnkeyTableBody">
+                            <tr><td colspan="20" style="text-align:center;padding:40px;color:rgba(140,170,210,0.4);">데이터를 불러오는 중...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 모달 -->
+    <div class="modal" id="itemModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">항목 추가</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="itemId">
+                <div class="form-row">
+                    <div class="form-group"><label>시험명</label><input type="text" id="fTestName" placeholder="시험명 입력"></div>
+                    <div class="form-group"><label>제품군</label><select id="fProductGroup"><option value="BMF">BMF</option><option value="TMF">TMF</option><option value="T">T</option></select></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>PJT</label><input type="text" id="fPjt" placeholder="PJT 입력"></div>
+                    <div class="form-group"><label>챔버</label><input type="text" id="fChamber" placeholder="챔버 입력"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>담당자</label><input type="text" id="fManager" placeholder="담당자 입력"></div>
+                    <div class="form-group"><label>예상 종료 일정</label><input type="date" id="fExpectedEnd"></div>
+                </div>
+                <div class="form-group"><label>Model</label><input type="text" id="fModel" placeholder="Model 입력"></div>
+                <div class="form-group"><label>변경점</label><input type="text" id="fChangePoint" placeholder="변경점 입력"></div>
+                <div class="form-row">
+                    <div class="form-group"><label>상태</label><select id="fStatus"><option value="예정">예정</option><option value="시험중">시험중</option><option value="지연">지연</option><option value="완료">완료</option></select></div>
+                    <div class="form-group"><label>진행사항</label><input type="text" id="fProgressNote" placeholder="진행사항 입력"></div>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-gray" onclick="closeModal()">취소</button>
+                    <button class="btn btn-blue" onclick="saveItem()">저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 수정 이력 모달 -->
+    <div class="modal" id="auditModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="auditModalTitle">📋 수정 이력</h2>
+                <button class="modal-close" onclick="closeAuditModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="auditModalBody">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = '/api/test-status';
+        let items = [];
+        let isHistorical = false;
+        let monthlyChart = null;
+        let managerChart = null;
+
+        function getTodayStr() {
+            const t = new Date();
+            return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+        }
+
+        function getQueryDate() {
+            return document.getElementById('queryDate').value || getTodayStr();
+        }
+
+        function goToToday() {
+            document.getElementById('queryDate').value = getTodayStr();
+            loadItems(); loadStats();
+        }
+
+        // ===== 데이터 로드 =====
+        async function loadItems() {
+            const queryDate = getQueryDate();
+            const todayStr = getTodayStr();
+            const url = queryDate !== todayStr ? `${API}/items?date=${queryDate}` : `${API}/items`;
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                isHistorical = data.is_historical === true;
+                items = data.items || [];
+                const banner = document.getElementById('historicalBanner');
+                if (isHistorical) {
+                    banner.classList.add('active');
+                    document.getElementById('historicalMessage').textContent = data.has_data
+                        ? `${queryDate} 과거 데이터를 조회 중입니다. (읽기 전용)`
+                        : `${queryDate} 저장된 데이터가 없습니다.`;
+                } else {
+                    banner.classList.remove('active');
+                }
+                renderTable();
+            } catch(e) { console.error(e); }
+        }
+
+        async function loadStats() {
+            const queryDate = getQueryDate();
+            const todayStr = getTodayStr();
+            const url = queryDate !== todayStr ? `${API}/stats?date=${queryDate}` : `${API}/stats`;
+            try {
+                const res = await fetch(url);
+                const s = await res.json();
+                document.getElementById('statScheduled').textContent = s.scheduled || 0;
+                document.getElementById('statTesting').textContent = s.testing || 0;
+                document.getElementById('statDelayed').textContent = s.overdue || s.delayed || 0;
+                document.getElementById('statCompleted').textContent = s.completed || 0;
+                document.getElementById('testTag').textContent = `진행상태 ${s.total}EA`;
+            } catch(e) { console.error(e); }
+        }
+
+        async function loadCharts() {
+            try {
+                // 월별 시험 추이도 - Turnkey 시험이력 기준 (라인 차트 + 그라데이션)
+                const mRes = await fetch(`${API}/chart/monthly`);
+                const mData = await mRes.json();
+                if (monthlyChart) monthlyChart.destroy();
+
+                const labels = mData.labels && mData.labels.length ? mData.labels : [];
+                const totalData = mData.total || [];
+                const totalCount = totalData.reduce((a, b) => a + b, 0);
+
+                // 총 건수 배지 업데이트
+                document.getElementById('monthlyTotalBadge').textContent = `총 ${totalCount}건`;
+
+                const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+
+                // 그라데이션 생성
+                const gradient = monthlyCtx.createLinearGradient(0, 0, 0, 280);
+                gradient.addColorStop(0, 'rgba(74,125,199,0.35)');
+                gradient.addColorStop(0.5, 'rgba(74,125,199,0.12)');
+                gradient.addColorStop(1, 'rgba(74,125,199,0.01)');
+
+                monthlyChart = new Chart(monthlyCtx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: '시험 건수',
+                                data: totalData,
+                                borderColor: '#4a7dc7',
+                                backgroundColor: gradient,
+                                fill: true,
+                                tension: 0.4,
+                                pointBackgroundColor: '#fff',
+                                pointBorderColor: '#4a7dc7',
+                                pointBorderWidth: 2.5,
+                                pointRadius: 5,
+                                pointHoverRadius: 8,
+                                pointHoverBorderWidth: 3,
+                                pointHoverBackgroundColor: '#4a7dc7',
+                                pointHoverBorderColor: '#fff',
+                                borderWidth: 3,
+                                shadowOffsetX: 0,
+                                shadowOffsetY: 4,
+                                shadowBlur: 8,
+                                shadowColor: 'rgba(74,125,199,0.3)'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: 'rgba(44,62,80,0.9)',
+                                titleFont: { size: 12, family: 'Noto Sans KR' },
+                                bodyFont: { size: 13, family: 'Noto Sans KR', weight: 'bold' },
+                                padding: 10,
+                                cornerRadius: 8,
+                                displayColors: false,
+                                callbacks: {
+                                    label: function(ctx) { return `${ctx.parsed.y}건`; }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: { color: 'rgba(60,80,120,0.6)', font: { size: 12, weight: 'bold' } },
+                                grid: { color: 'rgba(0,0,0,0.03)', drawBorder: false }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                ticks: { color: 'rgba(60,80,120,0.5)', font: { size: 12, weight: 'bold' }, stepSize: 10 },
+                                grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false }
+                            }
+                        }
+                    },
+                    plugins: [{
+                        id: 'dataLabels',
+                        afterDatasetsDraw(chart) {
+                            const { ctx } = chart;
+                            chart.data.datasets.forEach((dataset, i) => {
+                                const meta = chart.getDatasetMeta(i);
+                                meta.data.forEach((element, index) => {
+                                    const value = dataset.data[index];
+                                    const x = element.x;
+                                    const y = element.y;
+
+                                    // 숫자만 표시 (바탕 없음)
+                                    ctx.save();
+                                    ctx.font = 'bold 12px Noto Sans KR';
+                                    ctx.fillStyle = '#4a7dc7';
+                                    ctx.textAlign = 'center';
+                                    ctx.textBaseline = 'bottom';
+                                    ctx.fillText(value, x, y - 6);
+                                    ctx.restore();
+                                });
+                            });
+                        }
+                    }]
+                });
+
+                // 담당자별 챔버 현황
+                const mgRes = await fetch(`${API}/chart/manager`);
+                const mgData = await mgRes.json();
+                const colors = ['#4a90ff','#60d890','#ffb060','#ff7070','#c8a0ff','#70e8f0'];
+                if (managerChart) managerChart.destroy();
+                managerChart = new Chart(document.getElementById('managerChart'), {
+                    type: 'bar',
+                    data: { labels: mgData.labels, datasets: [{ label: '챔버 수', data: mgData.data, backgroundColor: mgData.labels.map((_, i) => colors[i % colors.length] + '80'), borderColor: mgData.labels.map((_, i) => colors[i % colors.length]), borderWidth: 1, borderRadius: 6 }] },
+                    options: { responsive: true, plugins: { legend: { display: false }, tooltip: { titleFont: { size: 12 }, bodyFont: { size: 12 } } }, scales: { x: { ticks: { color: 'rgba(140,180,255,0.5)', font: { size: 12, weight: 'bold' } }, grid: { color: 'rgba(100,160,255,0.06)' } }, y: { beginAtZero: true, ticks: { color: 'rgba(140,180,255,0.5)', font: { size: 12, weight: 'bold' }, stepSize: 1 }, grid: { color: 'rgba(100,160,255,0.06)' } } } }
+                });
+            } catch(e) { console.error(e); }
+        }
+
+        async function loadAvailableDates() {
+            try {
+                const res = await fetch(`${API}/available-dates`);
+                const data = await res.json();
+                const container = document.getElementById('availableDates');
+                if (data.dates && data.dates.length > 0) {
+                    let html = '<span style="font-size:10px;color:rgba(80,100,130,0.4);">💾 저장일:</span> ';
+                    data.dates.slice(0, 10).forEach(d => {
+                        html += `<span class="date-chip" onclick="document.getElementById('queryDate').value='${d}';loadItems();loadStats();">${d.substring(5)}</span>`;
+                    });
+                    container.innerHTML = html;
+                }
+            } catch(e) {}
+        }
+
+        function startEdit(td, itemId, field, type) {
+            if (isHistorical) return; // 과거 날짜는 수정 불가
+            if (td.classList.contains('editing')) return;
+            const item = items.find(i => i.id === itemId);
+            if (!item) return;
+            const oldValue = item[field] || '';
+            td.classList.add('editing');
+            if (type === 'select') {
+                const options = field === 'status' ? ['예정','시험중','지연','완료'] : ['BMF','TMF','T'];
+                td.innerHTML = `<select onchange="saveEdit(${itemId},'${field}',this.value)" onblur="cancelEdit()">${options.map(o => `<option value="${o}" ${o===oldValue?'selected':''}>${o}</option>`).join('')}</select>`;
+                td.querySelector('select').focus();
+            } else if (type === 'date') {
+                td.innerHTML = `<input type="date" value="${oldValue}" onchange="saveEdit(${itemId},'${field}',this.value)" onblur="cancelEdit()">`;
+                td.querySelector('input').focus();
+            } else if (type === 'number') {
+                td.innerHTML = `<input type="number" min="0" max="100" value="${oldValue}" onkeydown="if(event.key==='Enter')saveEdit(${itemId},'${field}',parseInt(this.value)||0)" onblur="cancelEdit()">`;
+                td.querySelector('input').focus();
+                td.querySelector('input').select();
+            } else {
+                td.innerHTML = `<input type="text" value="${oldValue.replace(/"/g,'"')}" onkeydown="if(event.key==='Enter')saveEdit(${itemId},'${field}',this.value)" onblur="cancelEdit()">`;
+                td.querySelector('input').focus();
+                td.querySelector('input').select();
+            }
+        }
+
+        async function saveEdit(itemId, field, value) {
+            await fetch(`${API}/items/${itemId}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({[field]: value}) });
+            const item = items.find(i => i.id === itemId);
+            if (item) item[field] = value;
+            renderTable(); loadStats();
+        }
+
+        function cancelEdit() { setTimeout(() => { renderTable(); }, 100); }
+
+        function renderTable() {
+            const active = items.filter(i => i.status !== '완료');
+            const completed = items.filter(i => i.status === '완료');
+            const all = [...active, ...completed];
+            const todayStr = getTodayStr();
+            const tbody = document.getElementById('tableBody');
+            if (all.length === 0) { tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:40px;color:rgba(140,170,210,0.4);">데이터가 없습니다.</td></tr>'; return; }
+            let html = '';
+            all.forEach((item, idx) => {
+                const isOverdue = item.expected_end && item.expected_end < todayStr && item.status !== '완료';
+                const sc = item.status === '완료' ? 'completed' : item.status === '지연' ? 'delayed' : item.status === '예정' ? 'scheduled' : 'testing';
+                const isCompleted = item.status === '완료';
+                const rowStyle = isCompleted ? 'style="opacity:0.5;"' : '';
+                const editAttr = isHistorical ? '' : 'class="editable" onclick';
+                html += `<tr ${rowStyle}>
+                    <td>${idx + 1}</td>
+                    <td ${isHistorical ? '' : `class="editable" onclick="startEdit(this,${item.id},'test_name','text')"`} style="text-align:left;font-weight:bold;color:#2c3e50;">${item.test_name || ''}</td>
+                    <td ${isHistorical ? '' : `class="editable" onclick="startEdit(this,${item.id},'product_group','select')"`}>${item.product_group || ''}</td>
+                    <td ${isHistorical ? '' : `class="editable" onclick="startEdit(this,${item.id},'pjt','text')"`}>${item.pjt || ''}</td>
+                    <td ${isHistorical ? '' : `class="editable" onclick="startEdit(this,${item.id},'chamber','text')"`}>${item.chamber || ''}</td>
+                    <td ${isHistorical ? '' : `class="editable" onclick="startEdit(this,${item.id},'manager','text')"`} style="font-weight:bold;color:#2c3e50;">${item.manager || ''}</td>
+                    <td ${isHistorical ? '' : `class="editable" onclick="startEdit(this,${item.id},'start_date','date')"`}>${formatDate(item.start_date)}</td>
+                    <td ${isHistorical ? '' : `class="editable" onclick="startEdit(this,${item.id},'expected_end','date')"`}>${isOverdue ? `<span class="date-overdue">${formatDate(item.expected_end)}</span>` : formatDate(item.expected_end)}</td>
+                    <td ${isHistorical ? '' : `class="editable" onclick="startEdit(this,${item.id},'model','text')"`} style="font-size:11px;">${item.model || ''}</td>
+                    <td ${isHistorical ? '' : `class="editable" onclick="startEdit(this,${item.id},'change_point','text')"`} style="font-size:11px;text-align:left;color:#d04040;">${item.change_point || ''}</td>
+                    <td ${isHistorical ? '' : `class="editable" onclick="startEdit(this,${item.id},'status','select')"`}><span class="status-badge ${sc}">${item.status}</span></td>
+                    <td ${isHistorical ? '' : `class="editable" onclick="startEdit(this,${item.id},'progress','number')"`}><div class="progress-bar"><div class="fill ${item.progress>=80?'green':item.progress>=40?'blue':item.progress>0?'orange':'red'}" style="width:${item.progress||0}%"></div><span>${item.progress||0}%</span></div></td>
+                    <td ${isHistorical ? '' : `class="editable" onclick="startEdit(this,${item.id},'progress_note','text')"`}><div class="progress-note" title="${(item.progress_note||'').replace(/"/g,'"')}">${item.progress_note || '-'}</div></td>
+                    <td style="white-space:nowrap;">${isHistorical ? '-' : `<button class="btn btn-history btn-sm" onclick="showAuditLog(${item.id})" title="수정 이력">📋</button> <button class="btn btn-red btn-sm" onclick="deleteItem(${item.id})">삭제</button>`}</td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function formatDate(dateStr) { if (!dateStr) return '-'; const p = dateStr.split('-'); return p.length === 3 ? `${p[0]}.${p[1]}.${p[2]}` : dateStr; }
+
+        function openAddModal() {
+            if (isHistorical) { alert('과거 날짜에서는 항목을 추가할 수 없습니다.'); return; }
+            document.getElementById('modalTitle').textContent = '항목 추가';
+            document.getElementById('itemId').value = '';
+            document.getElementById('fTestName').value = '';
+            document.getElementById('fProductGroup').value = 'BMF';
+            document.getElementById('fPjt').value = '';
+            document.getElementById('fChamber').value = '';
+            document.getElementById('fManager').value = '';
+            document.getElementById('fExpectedEnd').value = '';
+            document.getElementById('fModel').value = '';
+            document.getElementById('fChangePoint').value = '';
+            document.getElementById('fStatus').value = '예정';
+            document.getElementById('fProgressNote').value = '';
+            document.getElementById('itemModal').classList.add('active');
+        }
+
+        function closeModal() { document.getElementById('itemModal').classList.remove('active'); }
+
+        async function saveItem() {
+            const id = document.getElementById('itemId').value;
+            const data = {
+                test_name: document.getElementById('fTestName').value,
+                product_group: document.getElementById('fProductGroup').value,
+                pjt: document.getElementById('fPjt').value,
+                chamber: document.getElementById('fChamber').value,
+                manager: document.getElementById('fManager').value,
+                expected_end: document.getElementById('fExpectedEnd').value,
+                model: document.getElementById('fModel').value,
+                change_point: document.getElementById('fChangePoint').value,
+                status: document.getElementById('fStatus').value,
+                progress_note: document.getElementById('fProgressNote').value
+            };
+            try {
+                if (id) { await fetch(`${API}/items/${id}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) }); }
+                else { await fetch(`${API}/items`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) }); }
+                closeModal(); loadItems(); loadStats();
+            } catch(e) { alert('저장 실패: ' + e.message); }
+        }
+
+        async function deleteItem(id) {
+            if (!confirm('정말 삭제하시겠습니까?')) return;
+            try { await fetch(`${API}/items/${id}`, { method: 'DELETE' }); loadItems(); loadStats(); } catch(e) { alert('삭제 실패'); }
+        }
+
+        async function syncExcel(skipConfirm) {
+            if (!skipConfirm && !confirm('엑셀 데이터로 동기화하시겠습니까?\n기존 데이터가 초기화됩니다.')) return;
+            try { await fetch(`${API}/sync`, { method: 'POST' }); loadItems(); loadStats(); loadCharts(); if (!skipConfirm) alert('동기화 완료!'); } catch(e) { if (!skipConfirm) alert('동기화 실패'); }
+        }
+
+        function exportCSV() { window.location.href = `${API}/export/csv`; }
+
+        let currentDateStr = '';
+        function updateDateDisplay() {
+            const today = new Date();
+            const dateStr = `${today.getFullYear()}.${String(today.getMonth()+1).padStart(2,'0')}.${String(today.getDate()).padStart(2,'0')}`;
+            const localDateStr = getTodayStr();
+            document.getElementById('testDate').textContent = dateStr;
+            if (!document.getElementById('queryDate').value) document.getElementById('queryDate').value = localDateStr;
+            return dateStr;
+        }
+
+        // ===== Turnkey 데이터 전역 변수 =====
+        let turnkeyData = null;
+        let turnkeyHeaders = null;
+        let turnkeyFilteredData = null;
+        let turnkeySortCol = null;
+        let turnkeySortAsc = true;
+
+        // ===== 탭 전환 =====
+        function switchTab(tabName) {
+            // 모든 탭 버튼 비활성화
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            // 모든 탭 콘텐츠 숨기기
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+
+            // 선택된 탭 활성화
+            event.target.classList.add('active');
+            const tabMap = { 'current': 'currentTab', 'turnkey': 'turnkeyTab' };
+            document.getElementById(tabMap[tabName]).classList.add('active');
+
+            // Turnkey 탭이면 데이터 로드
+            if (tabName === 'turnkey') {
+                loadTurnkeyHistory();
+            }
+        }
+
+        // ===== Turnkey 시험이력 로드 =====
+        async function loadTurnkeyHistory() {
+            try {
+                const res = await fetch('/api/test-status/turnkey-history');
+                const data = await res.json();
+                turnkeyData = data.rows;
+                turnkeyHeaders = data.headers;
+                turnkeyFilteredData = [...turnkeyData];
+                turnkeySortCol = null;
+
+                // 헤더 생성 (클릭 가능)
+                const thead = document.getElementById('turnkeyTableHead').querySelector('tr');
+                thead.innerHTML = '';
+                data.headers.forEach((header, idx) => {
+                    const th = document.createElement('th');
+                    th.textContent = header.name;
+                    th.style.cursor = 'pointer';
+                    th.style.userSelect = 'none';
+                    th.onclick = () => sortTurnkeyData(header.col);
+                    thead.appendChild(th);
+                });
+
+                // 데이터는 이미 역순으로 정렬되어 있음 (엑셀 맨 아래가 맨 위)
+                renderTurnkeyTable();
+                // Turnkey 데이터 로드 완료 후 개인별 차트 생성
+                setTimeout(() => renderConducterChartFromTurnkey(data.rows), 100);
+            } catch (e) {
+                console.error('Turnkey 데이터 로드 실패:', e);
+                document.getElementById('turnkeyTableBody').innerHTML = '<tr><td style="text-align:center;padding:20px;color:#d04040;">데이터 로드 실패</td></tr>';
+            }
+        }
+
+        // ===== Turnkey 테이블 렌더링 =====
+        function renderTurnkeyTable() {
+            const tbody = document.getElementById('turnkeyTableBody');
+            if (!turnkeyFilteredData || turnkeyFilteredData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="' + (turnkeyHeaders ? turnkeyHeaders.length : 20) + '" style="text-align:center;padding:40px;color:rgba(140,170,210,0.4);">데이터가 없습니다.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = turnkeyFilteredData.map((row, idx) => {
+                const cells = turnkeyHeaders.map(header => {
+                    const val = row[header.col] || '';
+                    let style = '';
+
+                    // 비고 컬럼 왼쪽정렬
+                    if (header.name.includes('비')) {
+                        style = ' style="text-align:left;"';
+                    }
+                    // 결과 컬럼 색상 강조
+                    else if (header.name === '결과') {
+                        if (val.includes('中')) {
+                            style = ' style="color:#2563eb; font-weight:bold;"';
+                        } else if (val === 'NG') {
+                            style = ' style="color:#dc2626; font-weight:bold;"';
+                        }
+                    }
+
+                    return `<td${style}>${val}</td>`;
+                }).join('');
+                return `<tr>${cells}</tr>`;
+            }).join('');
+        }
+
+        // ===== Turnkey 검색 필터링 =====
+        function filterTurnkeyData() {
+            const searchText = document.getElementById('turnkeySearchInput').value.toLowerCase();
+            if (!turnkeyData) return;
+
+            turnkeyFilteredData = turnkeyData.filter(row => {
+                // 처음 5개 컬럼(시험항목, 제품군, PJT, Model, 의뢰자)에서 검색
+                for (let col = 2; col <= 6; col++) {
+                    const val = String(row[col] || '').toLowerCase();
+                    if (val.includes(searchText)) return true;
+                }
+                return false;
+            });
+
+            renderTurnkeyTable();
+        }
+
+        // ===== Turnkey 검색 초기화 =====
+        function resetTurnkeyFilter() {
+            document.getElementById('turnkeySearchInput').value = '';
+            turnkeyFilteredData = [...turnkeyData];
+            renderTurnkeyTable();
+        }
+
+        // ===== Turnkey 정렬 =====
+        function sortTurnkeyData(colNum) {
+            if (!turnkeyFilteredData) return;
+
+            if (turnkeySortCol === colNum) {
+                turnkeySortAsc = !turnkeySortAsc;
+            } else {
+                turnkeySortCol = colNum;
+                turnkeySortAsc = true;
+            }
+
+            turnkeyFilteredData.sort((a, b) => {
+                const aVal = a[colNum] || '';
+                const bVal = b[colNum] || '';
+
+                // 날짜 형식 비교 (YYYY-MM-DD 또는 YYYY-MM-DD HH:MM:SS)
+                const dateRegex = /^\d{4}-\d{2}-\d{2}/;
+                if (dateRegex.test(String(aVal)) && dateRegex.test(String(bVal))) {
+                    const aDate = new Date(String(aVal));
+                    const bDate = new Date(String(bVal));
+                    return turnkeySortAsc ? aDate - bDate : bDate - aDate;
+                }
+
+                // 숫자 비교 시도
+                const aNum = parseFloat(aVal);
+                const bNum = parseFloat(bVal);
+                if (!isNaN(aNum) && !isNaN(bNum)) {
+                    return turnkeySortAsc ? aNum - bNum : bNum - aNum;
+                }
+
+                // 문자 비교
+                const comp = String(aVal).localeCompare(String(bVal), 'ko');
+                return turnkeySortAsc ? comp : -comp;
+            });
+
+            renderTurnkeyTable();
+        }
+
+        // ===== 피벗 테이블 렌더링 (담당자별 월별 현황) - 비활성화 =====
+        function renderPivotTable() {
+            // 이 함수는 더 이상 사용하지 않습니다
+            return;
+
+            // 담당자(col 9) × 월(col 22) 피벗 생성
+            const pivot = {};
+            const conductors = new Set();
+            const months = new Set();
+
+            turnkeyData.forEach(row => {
+                const conductor = row[9] || '미분류';
+                const month = row[22] || '미분류';
+                conductors.add(conductor);
+                months.add(month);
+
+                if (!pivot[conductor]) pivot[conductor] = {};
+                pivot[conductor][month] = (pivot[conductor][month] || 0) + 1;
+            });
+
+            const conducList = Array.from(conductors).sort();
+            const monthList = Array.from(months).sort((a, b) => {
+                const aNum = parseInt(a) || 999;
+                const bNum = parseInt(b) || 999;
+                return aNum - bNum;
+            });
+
+            // 헤더 생성
+            const thead = document.getElementById('pivotHead');
+            if (!thead) return;
+            thead.innerHTML = '';
+            const headRow = document.createElement('tr');
+            const headTh = document.createElement('th');
+            headTh.textContent = '담당자';
+            headTh.style.padding = '6px 5px';
+            headTh.style.textAlign = 'center';
+            headTh.style.borderBottom = '1px solid rgba(0,0,0,0.06)';
+            headTh.style.backgroundColor = 'rgba(240,245,255,0.9)';
+            headRow.appendChild(headTh);
+
+            monthList.forEach(month => {
+                const th = document.createElement('th');
+                th.textContent = month ? month + '월' : '미분류';
+                th.style.padding = '6px 5px';
+                th.style.textAlign = 'center';
+                th.style.borderBottom = '1px solid rgba(0,0,0,0.06)';
+                th.style.backgroundColor = 'rgba(240,245,255,0.9)';
+                headRow.appendChild(th);
+            });
+            thead.appendChild(headRow);
+
+            // 데이터 행 생성
+            const tbody = document.getElementById('pivotBody');
+            tbody.innerHTML = '';
+
+            conducList.forEach(conductor => {
+                const row = document.createElement('tr');
+
+                // 담당자명 셀
+                const nameTd = document.createElement('td');
+                nameTd.textContent = conductor;
+                nameTd.style.padding = '6px 5px';
+                nameTd.style.textAlign = 'center';
+                nameTd.style.borderBottom = '1px solid rgba(0,0,0,0.04)';
+                nameTd.style.fontWeight = '500';
+                nameTd.style.backgroundColor = 'rgba(240,245,255,0.3)';
+                row.appendChild(nameTd);
+
+                // 월별 건수
+                monthList.forEach(month => {
+                    const td = document.createElement('td');
+                    const count = pivot[conductor][month] || 0;
+                    td.textContent = count > 0 ? count : '';
+                    td.style.padding = '6px 5px';
+                    td.style.textAlign = 'center';
+                    td.style.borderBottom = '1px solid rgba(0,0,0,0.04)';
+
+                    // 건수에 따른 색상
+                    if (count > 0) {
+                        td.style.fontWeight = 'bold';
+                        td.style.color = '#2a6abf';
+                    }
+
+                    row.appendChild(td);
+                });
+
+                tbody.appendChild(row);
+            });
+
+            // ===== 컴팩트 피벗 테이블 렌더링 (담당자별 전체 건수) =====
+            const theadCompact = document.getElementById('pivotHeadCompact');
+            theadCompact.innerHTML = '';
+            const headRowCompact = document.createElement('tr');
+            const headThCompact = document.createElement('th');
+            headThCompact.textContent = '담당자';
+            headThCompact.style.borderBottom = '1px solid rgba(0,0,0,0.06)';
+            headRowCompact.appendChild(headThCompact);
+
+            const headTh2 = document.createElement('th');
+            headTh2.textContent = '건수';
+            headTh2.style.borderBottom = '1px solid rgba(0,0,0,0.06)';
+            headRowCompact.appendChild(headTh2);
+            theadCompact.appendChild(headRowCompact);
+
+            const tbodyCompact = document.getElementById('pivotBodyCompact');
+            tbodyCompact.innerHTML = '';
+
+            conducList.forEach(conductor => {
+                const rowCompact = document.createElement('tr');
+
+                const nameTdCompact = document.createElement('td');
+                nameTdCompact.textContent = conductor;
+                nameTdCompact.style.padding = '1px 0';
+                nameTdCompact.style.textAlign = 'left';
+                nameTdCompact.style.borderBottom = '1px solid rgba(0,0,0,0.04)';
+                nameTdCompact.style.fontWeight = 'bold';
+                nameTdCompact.style.overflow = 'hidden';
+                nameTdCompact.style.textOverflow = 'ellipsis';
+                rowCompact.appendChild(nameTdCompact);
+
+                // 담당자별 전체 건수 계산
+                let totalCount = 0;
+                monthList.forEach(month => {
+                    totalCount += pivot[conductor][month] || 0;
+                });
+
+                const countTd = document.createElement('td');
+                countTd.textContent = totalCount > 0 ? totalCount : '-';
+                countTd.style.padding = '1px 0';
+                countTd.style.textAlign = 'center';
+                countTd.style.borderBottom = '1px solid rgba(0,0,0,0.04)';
+                if (totalCount > 0) {
+                    countTd.style.fontWeight = 'bold';
+                    countTd.style.color = '#2a6abf';
+                }
+                rowCompact.appendChild(countTd);
+
+                tbodyCompact.appendChild(rowCompact);
+            });
+
+            // ===== 전체 총 합계 계산 =====
+            let totalAllCount = 0;
+            conducList.forEach(conductor => {
+                monthList.forEach(month => {
+                    totalAllCount += pivot[conductor][month] || 0;
+                });
+            });
+
+            const totalCell = document.getElementById('totalCell1');
+            if (totalCell) {
+                totalCell.textContent = totalAllCount > 0 ? totalAllCount : '-';
+            }
+
+            // 나머지 totalCell들은 숨김
+            for (let i = 2; i <= 8; i++) {
+                const cell = document.getElementById(`totalCell${i}`);
+                if (cell) {
+                    cell.style.display = 'none';
+                }
+            }
+
+            // ===== 개인별 전체 시험현황 차트 렌더링 (비동기) =====
+            setTimeout(() => renderConducterChart(pivot, conducList), 100);
+        }
+
+        function renderConducterChartFromTurnkey(rows) {
+            console.log('renderConducterChartFromTurnkey called with', rows.length, 'rows');
+            const conducterChartEl = document.getElementById('conducterChart');
+            if (!conducterChartEl) {
+                console.log('conducterChart element not found');
+                return;
+            }
+
+            // Turnkey 데이터에서 담당자별 시험 건수 계산
+            const conducterMap = {};
+            rows.forEach(row => {
+                const conductor = row[9] || '미분류';
+                conducterMap[conductor] = (conducterMap[conductor] || 0) + 1;
+            });
+            console.log('conducterMap:', conducterMap);
+
+            const excludeList = ['김태근', '한윤희', '임재수', '윤지호', '김정한'];
+            const labels = Object.keys(conducterMap)
+                .filter(name => !excludeList.includes(name))
+                .sort((a, b) => conducterMap[b] - conducterMap[a]); // 시험 건수 많은 순서대로
+            const data = labels.map(conductor => conducterMap[conductor]);
+            console.log('Chart data:', { labels, data });
+
+            const colors = ['#4a90ff','#60d890','#ffb060','#ff7070','#c8a0ff','#70e8f0','#ffb6d9','#90e0f0','#ffc080','#b090ff','#80d8ff'];
+
+            try {
+                if (window.conducterChart && typeof window.conducterChart.destroy === 'function') {
+                    window.conducterChart.destroy();
+                    console.log('Previous chart destroyed');
+                }
+            } catch (e) {
+                console.log('Error destroying previous chart:', e);
+            }
+
+            console.log('About to create chart with element:', conducterChartEl);
+            try {
+                console.log('Inside try block');
+                window.conducterChart = new Chart(conducterChartEl, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: '시험 건수',
+                            data: data,
+                            backgroundColor: labels.map((_, i) => colors[i % colors.length] + '80'),
+                            borderColor: labels.map((_, i) => colors[i % colors.length]),
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        animation: { duration: 300 },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { titleFont: { size: 12 }, bodyFont: { size: 12 } }
+                        },
+                        scales: {
+                            x: { ticks: { color: 'rgba(60,80,120,0.6)', font: { size: 12, weight: 'bold' } }, grid: { color: 'rgba(0,0,0,0.03)' } },
+                            y: { beginAtZero: true, ticks: { color: 'rgba(60,80,120,0.5)', font: { size: 12, weight: 'bold' } }, grid: { color: 'rgba(0,0,0,0.05)' } }
+                        }
+                    }
+                });
+                console.log('Chart created successfully');
+            } catch (e) {
+                console.error('Chart creation error:', e);
+            }
+        }
+
+        function renderConducterChart(pivot, conducList) {
+            const conducterChartEl = document.getElementById('conducterChart');
+            if (!conducterChartEl) return;
+
+            const labels = conducList;
+            const data = conducList.map(conductor => {
+                let total = 0;
+                Object.values(pivot[conductor] || {}).forEach(count => {
+                    total += count;
+                });
+                return total;
+            });
+
+            const colors = ['#4a90ff','#60d890','#ffb060','#ff7070','#c8a0ff','#70e8f0','#ffb6d9','#90e0f0','#ffc080','#b090ff','#80d8ff'];
+
+            if (window.conducterChart) window.conducterChart.destroy();
+
+            window.conducterChart = new Chart(conducterChartEl, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '시험 건수',
+                        data: data,
+                        backgroundColor: labels.map((_, i) => colors[i % colors.length] + '80'),
+                        borderColor: labels.map((_, i) => colors[i % colors.length]),
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    animation: { duration: 300 },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { titleFont: { size: 12 }, bodyFont: { size: 12 } }
+                    },
+                    scales: {
+                        x: { ticks: { color: 'rgba(60,80,120,0.6)', font: { size: 12, weight: 'bold' } }, grid: { color: 'rgba(0,0,0,0.03)' } },
+                        y: { beginAtZero: true, ticks: { color: 'rgba(60,80,120,0.5)', font: { size: 12, weight: 'bold' } }, grid: { color: 'rgba(0,0,0,0.05)' } }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            currentDateStr = updateDateDisplay();
+            loadItems(); loadStats(); loadCharts(); loadAvailableDates();
+            loadTurnkeyHistory(); // 페이지 로드 시 Turnkey 데이터 미리 로드
+
+            // 날짜 변경 이벤트
+            document.getElementById('queryDate').addEventListener('change', () => {
+                loadItems(); loadStats();
+            });
+        });
+
+        // ===== 수정 이력 기능 =====
+        async function showAuditLog(itemId) {
+            const item = items.find(i => i.id === itemId);
+            const itemName = item ? item.test_name : `#${itemId}`;
+            document.getElementById('auditModalTitle').textContent = `📋 수정 이력 - ${itemName}`;
+            document.getElementById('auditModalBody').innerHTML = '<div class="audit-empty">불러오는 중...</div>';
+            document.getElementById('auditModal').classList.add('active');
+            try {
+                const res = await fetch(`${API}/audit-log/${itemId}`);
+                const data = await res.json();
+                const logs = data.logs || [];
+                if (logs.length === 0) {
+                    document.getElementById('auditModalBody').innerHTML = '<div class="audit-empty">수정 이력이 없습니다.</div>';
+                    return;
+                }
+                let html = '<ul class="audit-timeline">';
+                logs.forEach(log => {
+                    const actionIcon = log.action === 'create' ? '🆕' : log.action === 'update' ? '✏️' : '🗑️';
+                    const actionLabel = log.action === 'create' ? '생성' : log.action === 'update' ? '수정' : '삭제';
+                    const oldDisplay = log.old_value ? `<span class="audit-old">${log.old_value.length > 30 ? log.old_value.substring(0,30)+'...' : log.old_value}</span>` : '';
+                    const newDisplay = log.new_value ? `<span class="audit-new">${log.new_value.length > 30 ? log.new_value.substring(0,30)+'...' : log.new_value}</span>` : '';
+                    html += `<li class="audit-item">
+                        <div class="audit-time">${log.modified_at}</div>
+                        <div>
+                            <div style="margin-bottom:3px;">${actionIcon} <span class="audit-field">${log.field_name}</span> <span style="font-size:10px;color:rgba(80,100,130,0.4);">${actionLabel}</span> ${log.modified_by ? `<span class="audit-user">by ${log.modified_by}</span>` : ''}</div>
+                            <div class="audit-change">${oldDisplay}${oldDisplay && newDisplay ? '<span class="audit-arrow">→</span>' : ''}${newDisplay}</div>
+                        </div>
+                    </li>`;
+                });
+                html += '</ul>';
+                document.getElementById('auditModalBody').innerHTML = html;
+            } catch(e) {
+                document.getElementById('auditModalBody').innerHTML = '<div class="audit-empty">이력을 불러올 수 없습니다.</div>';
+            }
+        }
+
+        function closeAuditModal() { document.getElementById('auditModal').classList.remove('active'); }
+
+        // 1분마다 날짜 변경 감지
+        setInterval(() => {
+            const newDateStr = updateDateDisplay();
+            if (currentDateStr && newDateStr !== currentDateStr) {
+                currentDateStr = newDateStr;
+                syncExcel(true); loadStats(); loadCharts();
+            }
+        }, 60000);
+    </script>
+</body>
+</html>

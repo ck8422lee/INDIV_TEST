@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+instance/
+.venv/
+venv/
+
+# 런타임 Excel (운영 데이터이므로 Git 제외)
+/26_냉장고검증파트_개발검증.xlsx
+~$*
+*.backup
+temp_copy.xlsx
+
+# seed Excel: 파일이 커서(8.7MB) 사내망에서 GitHub 업로드가 차단되어 저장소에 포함하지 않음
+# 운영 Excel을 저장소 루트에 수동 복사한 뒤 서버를 시작하세요
+seed_data/
