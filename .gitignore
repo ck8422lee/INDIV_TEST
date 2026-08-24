@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+instance/
+.venv/
+venv/
+
+# 런타임 Excel (seed_data에서 최초 1회 복사됨 — 운영 데이터이므로 Git 제외)
+/26_냉장고검증파트_개발검증.xlsx
+~$*
+*.backup
+temp_copy.xlsx
